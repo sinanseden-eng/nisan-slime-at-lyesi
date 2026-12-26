@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+-<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
@@ -149,6 +149,26 @@
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* iPad & Dokunmatik Ekran Uzun Basma Koruması */
+        .touch-zone {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Dijital Mutfak Terazisi Ekranı */
+        .digital-scale {
+            background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+            border: 3px solid #CBD5E1;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55), 0 6px 14px rgba(15, 23, 42, 0.18);
+        }
+        .digital-readout {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
         }
 
         /* Yüzen Animasyon */
@@ -433,24 +453,24 @@
         <section id="view-studio" class="hidden">
             <!-- Atölye Adım Göstergesi -->
             <div class="flex items-center justify-center gap-2 sm:gap-4 mb-5">
-                <div id="step-pill-1" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2">1. Oranları Ayarla</div>
+                <div id="step-pill-1" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2">1. Kaba Dök & Oranla</div>
                 <span class="text-purple-300 font-bold">➜</span>
                 <div id="step-pill-2" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2">2. Kapta Karıştır</div>
                 <span class="text-purple-300 font-bold">➜</span>
                 <div id="step-pill-3" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2">3. Kalite & İsim Ver</div>
             </div>
 
-            <!-- AŞAMA 1: HER MALZEME VE KATEGORİDEN ORAN SEÇİMİ -->
+            <!-- AŞAMA 1: İNTERAKTİF DÖKME TEZGÂHI (DOKUNMATİK ŞİŞE, PİPET, SPREY, POMPA, SALLAMA) -->
             <div id="studio-step-ratios" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Sol: Kategori ve Malzeme Oran Kaydırıcıları -->
+                <!-- Sol: Canlı Dökme Sahnesi, Dijital Terazi ve Malzeme Tepsisi -->
                 <div class="lg:col-span-8 space-y-4">
-                    <div class="shop-shelf rounded-3xl p-4 sm:p-6">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="shop-shelf rounded-3xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
-                                <h2 class="text-xl sm:text-2xl font-display font-bold text-purple-900">⚖️ Malzeme & Kategori Oranlarını Seç</h2>
-                                <p class="text-xs sm:text-sm text-purple-600">Her malzemenin miktarını ve kategori dengesini ayarla. Doğru oran = Yüksek Slime Kalitesi!</p>
+                                <h2 class="text-xl sm:text-2xl font-display font-bold text-purple-900">🥣 Canlı Dökme Tezgâhı</h2>
+                                <p class="text-xs sm:text-sm text-purple-600">Tepsiden bir malzeme seç; dokun, basılı tut veya salla, doğrudan kabın içine dök!</p>
                             </div>
-                            <button onclick="switchView('shop')" class="text-xs font-bold bg-pink-100 hover:bg-pink-200 text-pink-700 px-3 py-2 rounded-xl transition">
+                            <button onclick="switchView('shop')" class="text-xs font-bold bg-pink-100 hover:bg-pink-200 text-pink-700 px-3.5 py-2 rounded-xl transition">
                                 + Raftan Malzeme Ekle
                             </button>
                         </div>
@@ -465,8 +485,84 @@
                             </button>
                         </div>
 
-                        <!-- Dinamik Kategori & Malzeme Slider Listesi -->
-                        <div id="ratio-categories-container" class="space-y-4"></div>
+                        <!-- Canlı Dökme Alanı (Sepette Ürün Varsa Görünür) -->
+                        <div id="pour-workbench-area" class="space-y-4">
+                            <!-- Boraks Eksik Hatırlatması -->
+                            <div id="studio-borax-missing-banner" class="hidden rounded-2xl p-3 bg-rose-50 border-2 border-dashed border-rose-300 flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs text-rose-800">
+                                    <b>⚠️ Sepetinde Boraks yok!</b> Slime'ın kıvam alması için damlalıkla Boraks eklemelisin.
+                                </div>
+                                <button onclick="quickAddBorax()" class="btn-candy px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white font-display font-bold text-xs shrink-0">
+                                    + Saf Boraks Ekle
+                                </button>
+                            </div>
+
+                            <!-- Etkileşimli Canvas + Dijital Terazi -->
+                            <div class="rounded-3xl bg-gradient-to-b from-sky-50/70 via-white to-pink-50/70 border-3 border-pink-100 p-3 sm:p-4 shadow-inner">
+                                <!-- Üst Aktif Araç & Yönerge Şeridi -->
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span id="active-tool-swatch" class="w-8 h-8 rounded-xl border-2 border-white shadow flex items-center justify-center text-sm shrink-0">🧪</span>
+                                        <div class="min-w-0">
+                                            <div id="active-tool-name" class="font-display font-bold text-sm sm:text-base text-purple-900 truncate">Malzeme Seç</div>
+                                            <div id="active-tool-instruction" class="text-[11px] sm:text-xs font-bold text-pink-600">Dökmek için alttaki tepsiden bir malzeme seç!</div>
+                                        </div>
+                                    </div>
+                                    <div id="active-tool-badge" class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-display font-bold text-xs sm:text-sm shrink-0">
+                                        0 ml
+                                    </div>
+                                </div>
+
+                                <!-- Dökme Canvas Sahnesi (iPad dokunmatik için geniş & rahat) -->
+                                <div id="pour-canvas-wrapper" class="touch-zone relative w-full h-[300px] sm:h-[350px] rounded-2xl overflow-hidden bg-gradient-to-b from-white/90 via-purple-50/30 to-amber-50/50 border-2 border-purple-100 cursor-pointer">
+                                    <canvas id="pour-canvas" class="w-full h-full block"></canvas>
+                                    <!-- Yüzen Dokunmatik Aksiyon İpucu -->
+                                    <div id="pour-floating-hint" class="pointer-events-none absolute top-2.5 right-2.5 bg-white/90 backdrop-blur border border-purple-200 text-purple-800 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm">
+                                        👆 Basılı Tut & Dök
+                                    </div>
+                                </div>
+
+                                <!-- Dijital Mutfak Terazisi & Hızlı Dokunmatik Kontroller -->
+                                <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                                    <!-- Dijital Terazi LCD -->
+                                    <div class="sm:col-span-6 digital-scale rounded-2xl px-4 py-2.5 flex items-center justify-between text-emerald-400">
+                                        <div>
+                                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Dijital Terazi</div>
+                                            <div id="scale-active-label" class="text-xs font-bold text-sky-300 truncate max-w-[150px]">Seçili: 0 ml</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div id="scale-total-readout" class="digital-readout text-xl sm:text-2xl font-extrabold leading-none">000</div>
+                                            <div class="text-[10px] text-emerald-300/80 font-bold">TOPLAM ml / gr</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dokunmatik Aksiyon + Kaşıkla Geri Al Butonları -->
+                                    <div class="sm:col-span-6 flex items-center gap-2">
+                                        <button id="pour-hold-btn" type="button" class="touch-zone btn-candy flex-1 py-3 px-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                                            <span id="pour-hold-btn-icon">🫗</span>
+                                            <span id="pour-hold-btn-text">Basılı Tut & Dök</span>
+                                        </button>
+                                        <button onclick="scoopOutActiveItem()" title="Kaşıkla biraz geri al" class="btn-candy py-3 px-3 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-900 font-display font-bold text-xs sm:text-sm shrink-0">
+                                            🥄 Azalt
+                                        </button>
+                                        <button onclick="resetActiveItemAmount()" title="Bu malzemeyi sıfırla" class="py-3 px-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-600 font-bold text-xs shrink-0 transition">
+                                            ↺
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sepet Malzeme Tepsisi (Dokunup Eline Alma) -->
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-display font-bold text-sm sm:text-base text-purple-900">🧺 Tezgâhtaki Malzemelerin (Seçmek için dokun)</h3>
+                                    <span class="text-[11px] font-bold text-purple-500">Kaba dökülen miktarlar üstünde yazar</span>
+                                </div>
+                                <div id="pour-tray-container" class="space-y-3">
+                                    <!-- JS ile kategorilere göre büyük iPad dokunmatik kartları -->
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -529,21 +625,21 @@
                         <!-- Usta İpucu Kutusu -->
                         <div id="ratio-hint-box" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-xs text-amber-900 mb-4 space-y-1">
                             <div class="font-bold flex items-center gap-1">💡 Slime Ustasının Reçete İpucu:</div>
-                            <p id="ratio-hint-text">İdeal kıvam için baz (tutkal/jel) ağırlıklı olmalı, boraks ise toplam bazın yaklaşık %14 - %20'si kadar olmalıdır. Katkılar (%10 - %30) ekstra doku katar!</p>
+                            <p id="ratio-hint-text">İdeal kıvam için baz (tutkal/jel) ağırlıklı olmalı, boraks ise pipetle toplam bazın yaklaşık %14 - %20'si kadar damlatılmalıdır. Katkılar (%10 - %30) ekstra doku katar!</p>
                         </div>
 
                         <!-- Önizleme Renk Küresi -->
                         <div class="flex items-center gap-3 bg-white rounded-2xl p-3 border-2 border-purple-100 mb-4">
                             <div id="preview-color-blob" class="w-14 h-14 rounded-full border-4 border-white shadow-md shrink-0"></div>
                             <div class="text-xs">
-                                <div class="font-bold text-purple-900">Tahmini Karışım Rengi</div>
-                                <div id="preview-traits" class="text-purple-600 mt-0.5">Malzeme seç bekleniyor...</div>
+                                <div class="font-bold text-purple-900">Kabın İçindeki Karışım</div>
+                                <div id="preview-traits" class="text-purple-600 mt-0.5">Kaba malzeme dökmen bekleniyor...</div>
                             </div>
                         </div>
 
-                        <!-- Kaba Dök Butonu -->
+                        <!-- Karıştırmaya Geç Butonu -->
                         <button id="start-mixing-btn" onclick="startMixingPhase()" class="btn-candy w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-display font-bold text-base flex items-center justify-center gap-2">
-                            🥣 Malzemeleri Kaba Dök & Karıştır!
+                            🥄 Karıştırmaya Geç!
                         </button>
                     </div>
                 </div>
@@ -1068,6 +1164,7 @@
             // Koleksiyon: Yapılmış slime objeleri
             collection: [],
             // Atölye geçici verisi
+            activePourId: null,
             currentEvaluation: null,
             mixProgress: 0,
             // Oynama ekranı
@@ -1090,517 +1187,414 @@
             lastStretchAt: 0,
             lastStirAt: 0,
             lastTickAt: 0,
+            lastPourTickAt: 0,
+            lastFoamTickAt: 0,
 
             ensureContext() {
-                if (!state.soundEnabled) return null;
                 try {
                     if (!this.ctx) {
                         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                        if (!AudioCtx) return null;
+                        if (!AudioCtx) return false;
                         this.ctx = new AudioCtx();
 
-                        // Seslerin üst üste bindiğinde patlamaması için dinamik kompresör
                         this.compressor = this.ctx.createDynamicsCompressor();
                         this.compressor.threshold.setValueAtTime(-16, this.ctx.currentTime);
                         this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
                         this.compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
                         this.compressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
-                        this.compressor.release.setValueAtTime(0.12, this.ctx.currentTime);
+                        this.compressor.release.setValueAtTime(0.18, this.ctx.currentTime);
 
                         this.masterGain = this.ctx.createGain();
                         this.masterGain.gain.setValueAtTime(0.85, this.ctx.currentTime);
+                        this.masterGain.connect(this.compressor);
+                        this.compressor.connect(this.ctx.destination);
 
-                        this.compressor.connect(this.masterGain);
-                        this.masterGain.connect(this.ctx.destination);
+                        // 2 saniyelik beyaz ve pembe gürültü tamponları
+                        const len = this.ctx.sampleRate * 2;
+                        this.whiteBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const wData = this.whiteBuf.getChannelData(0);
+                        for (let i = 0; i < len; i++) {
+                            wData[i] = Math.random() * 2 - 1;
+                        }
 
-                        this.buildNoiseBuffers();
+                        this.pinkBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                        const pData = this.pinkBuf.getChannelData(0);
+                        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                        for (let i = 0; i < len; i++) {
+                            const white = Math.random() * 2 - 1;
+                            b0 = 0.99886 * b0 + white * 0.0555179;
+                            b1 = 0.99332 * b1 + white * 0.0750759;
+                            b2 = 0.96900 * b2 + white * 0.1538520;
+                            b3 = 0.86650 * b3 + white * 0.3104856;
+                            b4 = 0.55000 * b4 + white * 0.5329522;
+                            b5 = -0.7616 * b5 - white * 0.0168980;
+                            pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+                            b6 = white * 0.115926;
+                        }
                     }
                     if (this.ctx.state === 'suspended') {
-                        this.ctx.resume();
+                        this.ctx.resume().catch(() => {});
                     }
-                    return this.ctx;
-                } catch (err) {
-                    console.warn('Ses motoru başlatılamadı:', err);
-                    return null;
+                    return true;
+                } catch (e) {
+                    return false;
                 }
             },
 
-            // Gerçekçi foley/ASMR için Beyaz ve Pembe Gürültü tamponları oluştur
-            buildNoiseBuffers() {
-                const sr = this.ctx.sampleRate;
-                const length = sr * 2; // 2 saniyelik zengin doku tamponu
-
-                this.whiteBuf = this.ctx.createBuffer(1, length, sr);
-                const wData = this.whiteBuf.getChannelData(0);
-                for (let i = 0; i < length; i++) {
-                    wData[i] = Math.random() * 2 - 1;
-                }
-
-                // Paul Kellet pembe gürültü filtresi (köpük, ıslak slime ve sürtünme için çok doğal)
-                this.pinkBuf = this.ctx.createBuffer(1, length, sr);
-                const pData = this.pinkBuf.getChannelData(0);
-                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                for (let i = 0; i < length; i++) {
-                    const white = Math.random() * 2 - 1;
-                    b0 = 0.99886 * b0 + white * 0.0555179;
-                    b1 = 0.99332 * b1 + white * 0.0750759;
-                    b2 = 0.96900 * b2 + white * 0.1538520;
-                    b3 = 0.86650 * b3 + white * 0.3104856;
-                    b4 = 0.55000 * b4 + white * 0.5329522;
-                    b5 = -0.7616 * b5 - white * 0.0168980;
-                    pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-                    b6 = white * 0.115926;
-                }
-            },
-
-            // Filtreli gürültü patlaması yardımcısı (ıslak squelch, köpük, çıtırtı temeli)
-            playNoiseBurst({ start, duration, bufferType = 'pink', filterType = 'bandpass', freqStart = 800, freqEnd = 1600, q = 3, gain = 0.25, attack = 0.008 }) {
-                const ctx = this.ctx;
-                const src = ctx.createBufferSource();
-                src.buffer = bufferType === 'white' ? this.whiteBuf : this.pinkBuf;
-                const offset = Math.random() * Math.max(0.1, src.buffer.duration - duration - 0.05);
-
-                const filter = ctx.createBiquadFilter();
-                filter.type = filterType;
-                filter.Q.setValueAtTime(q, start);
-                filter.frequency.setValueAtTime(Math.max(40, freqStart), start);
-                if (freqEnd !== freqStart) {
-                    filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), start + duration);
-                }
-
-                const env = ctx.createGain();
-                env.gain.setValueAtTime(0.0001, start);
-                env.gain.linearRampToValueAtTime(gain, start + Math.min(attack, duration * 0.4));
-                env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-                src.connect(filter);
-                filter.connect(env);
-                env.connect(this.compressor);
-
-                src.start(start, offset, duration + 0.02);
-                src.stop(start + duration + 0.03);
-            },
-
-            // Pitch kaymalı organik osilatör (damla, baloncuk, vakum pop, tok darbe)
-            playToneSweep({ start, duration, type = 'sine', freqStart = 300, freqEnd = 120, gain = 0.22, attack = 0.005 }) {
-                const ctx = this.ctx;
-                const osc = ctx.createOscillator();
+            // Yardımcı: Frekans süpürmeli osilatör
+            playToneSweep({ start, duration, type = 'sine', freqStart, freqEnd, gain = 0.15, attack = 0.005 }) {
+                const osc = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
                 osc.type = type;
-                osc.frequency.setValueAtTime(Math.max(25, freqStart), start);
-                if (freqEnd !== freqStart) {
-                    osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), start + duration);
-                }
+                const f0 = Math.max(20, freqStart);
+                const f1 = Math.max(20, freqEnd);
+                osc.frequency.setValueAtTime(f0, start);
+                osc.frequency.exponentialRampToValueAtTime(f1, start + duration);
 
-                const env = ctx.createGain();
-                env.gain.setValueAtTime(0.0001, start);
-                env.gain.linearRampToValueAtTime(gain, start + Math.min(attack, duration * 0.35));
-                env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+                g.gain.setValueAtTime(0.0001, start);
+                g.gain.linearRampToValueAtTime(gain, start + Math.min(attack, duration * 0.4));
+                g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
-                osc.connect(env);
-                env.connect(this.compressor);
-
+                osc.connect(g);
+                g.connect(this.masterGain);
                 osc.start(start);
                 osc.stop(start + duration + 0.02);
             },
 
-            // 1) Kıvamlı Tutkal / Jel Dökülmesi ("glug-glug" akışkan şapırtı)
+            // Yardımcı: Filtrelenmiş gürültü katmanı (sıvı, köpük, çıtırtı, vakum)
+            playNoiseBurst({ start, duration, bufferType = 'white', filterType = 'bandpass', freqStart = 1000, freqEnd = 1000, q = 2, gain = 0.15, attack = 0.005 }) {
+                const buf = bufferType === 'pink' ? this.pinkBuf : this.whiteBuf;
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = filterType;
+                filter.Q.setValueAtTime(q, start);
+                const f0 = Math.max(20, freqStart);
+                const f1 = Math.max(20, freqEnd);
+                filter.frequency.setValueAtTime(f0, start);
+                if (f0 !== f1) {
+                    filter.frequency.exponentialRampToValueAtTime(f1, start + duration);
+                }
+
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.0001, start);
+                g.gain.linearRampToValueAtTime(gain, start + Math.min(attack, duration * 0.4));
+                g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+                src.connect(filter);
+                filter.connect(g);
+                g.connect(this.masterGain);
+
+                const offset = Math.random() * Math.max(0.1, buf.duration - duration - 0.1);
+                src.start(start, offset, duration + 0.02);
+            },
+
+            // 1) Kıvamlı Tutkal & Jel Dökülmesi (Glug-Glug)
             pourGlue(isGel = false) {
                 const t = this.ctx.currentTime;
-                const baseF = isGel ? 340 : 250;
+                const baseFreq = isGel ? 280 : 195;
                 for (let i = 0; i < 3; i++) {
-                    const dt = t + i * 0.068 + Math.random() * 0.015;
+                    const dt = t + i * 0.085;
                     this.playToneSweep({
                         start: dt, duration: 0.095, type: 'sine',
-                        freqStart: baseF + i * 65 + Math.random() * 35,
-                        freqEnd: baseF + 240 + i * 70,
-                        gain: 0.16 - i * 0.025, attack: 0.01
+                        freqStart: baseFreq + i * 35, freqEnd: (baseFreq + i * 35) * 1.65,
+                        gain: 0.16, attack: 0.01
                     });
                     this.playNoiseBurst({
-                        start: dt, duration: 0.09, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 500 + i * 180, freqEnd: 1300 + i * 220, q: 4.5, gain: 0.14
+                        start: dt, duration: 0.11, bufferType: 'pink', filterType: 'bandpass',
+                        freqStart: 420 + i * 160, freqEnd: 1100 + i * 180, q: 4.2, gain: 0.14, attack: 0.012
                     });
                 }
             },
 
-            // 2) Boraks Damlası & Cam Şişe Berraklığı
+            // 2) Berrak Boraks Damlaları
             pourBorax() {
                 const t = this.ctx.currentTime;
-                // Berrak su damlaları
-                [0, 0.085, 0.16].forEach((delay, idx) => {
-                    const f = 680 + idx * 180 + Math.random() * 90;
+                [0, 0.07, 0.15].forEach((offset, idx) => {
+                    const f = 580 + idx * 140 + Math.random() * 80;
                     this.playToneSweep({
-                        start: t + delay, duration: 0.075, type: 'sine',
-                        freqStart: f * 0.72, freqEnd: f * 1.45, gain: 0.15, attack: 0.004
+                        start: t + offset, duration: 0.065, type: 'sine',
+                        freqStart: f * 0.65, freqEnd: f * 1.6, gain: 0.17, attack: 0.003
                     });
                 });
-                // Hafif şırıltı
                 this.playNoiseBurst({
-                    start: t, duration: 0.18, bufferType: 'white', filterType: 'highpass',
-                    freqStart: 2800, freqEnd: 4200, q: 1.2, gain: 0.055, attack: 0.02
+                    start: t, duration: 0.18, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 2200, freqEnd: 3400, q: 3.5, gain: 0.06, attack: 0.01
                 });
             },
 
-            // 3) Tıraş Köpüğü Aerosol Püskürtmesi ("Pshhhhhh" + mikro köpük çıtırtısı)
+            // 3) Tıraş Köpüğü Aerosol Sprey Fısıltısı
             sprayFoam() {
                 const t = this.ctx.currentTime;
                 this.playNoiseBurst({
                     start: t, duration: 0.34, bufferType: 'white', filterType: 'bandpass',
-                    freqStart: 2400, freqEnd: 3800, q: 1.4, gain: 0.22, attack: 0.03
+                    freqStart: 2200, freqEnd: 3800, q: 1.4, gain: 0.22, attack: 0.025
                 });
                 this.playNoiseBurst({
                     start: t + 0.02, duration: 0.30, bufferType: 'pink', filterType: 'lowpass',
-                    freqStart: 1200, freqEnd: 700, q: 1, gain: 0.18, attack: 0.04
+                    freqStart: 1200, freqEnd: 550, q: 1.0, gain: 0.15, attack: 0.03
                 });
-                // Köpüğün kabarma mikro çıtırtıları
-                for (let i = 0; i < 6; i++) {
-                    this.playNoiseBurst({
-                        start: t + 0.06 + i * 0.045, duration: 0.018, bufferType: 'white', filterType: 'bandpass',
-                        freqStart: 3200 + Math.random() * 2000, freqEnd: 4200, q: 6, gain: 0.09, attack: 0.002
-                    });
-                }
             },
 
-            // 4) Şampuan / Cilt Losyonu Pompa Sesi ("Puff-Splat")
+            // 4) Şampuan & Cilt Losyonu Pompa Sesi
             pumpLotion() {
                 const t = this.ctx.currentTime;
-                // Mekanik pompa basımı
-                this.playNoiseBurst({
-                    start: t, duration: 0.055, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 1400, freqEnd: 650, q: 2.5, gain: 0.18, attack: 0.005
-                });
-                // Kremsi yoğun splat
                 this.playToneSweep({
-                    start: t + 0.04, duration: 0.11, type: 'triangle',
-                    freqStart: 220, freqEnd: 95, gain: 0.19, attack: 0.008
+                    start: t, duration: 0.045, type: 'triangle',
+                    freqStart: 260, freqEnd: 120, gain: 0.14, attack: 0.002
                 });
                 this.playNoiseBurst({
-                    start: t + 0.045, duration: 0.11, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 420, freqEnd: 1150, q: 5, gain: 0.20, attack: 0.01
+                    start: t + 0.035, duration: 0.14, bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: 620, freqEnd: 1450, q: 4.8, gain: 0.22, attack: 0.012
+                });
+                this.playToneSweep({
+                    start: t + 0.045, duration: 0.11, type: 'sine',
+                    freqStart: 220, freqEnd: 460, gain: 0.15, attack: 0.01
                 });
             },
 
-            // 5) Sim Serpme (Kristal Parıltı Çınlaması)
+            // 5) Sim Serpme Kristal Çınlaması
             sprinkleGlitter() {
                 const t = this.ctx.currentTime;
-                const notes = [1760, 2093, 2637, 3136, 3520, 4186];
-                for (let i = 0; i < 6; i++) {
-                    const dt = t + i * 0.032 + Math.random() * 0.015;
-                    const freq = notes[Math.floor(Math.random() * notes.length)];
+                const freqs = [2400, 3100, 3950, 4700, 5400];
+                freqs.forEach((f, idx) => {
                     this.playToneSweep({
-                        start: dt, duration: 0.18, type: 'sine',
-                        freqStart: freq, freqEnd: freq * 1.01, gain: 0.065, attack: 0.003
+                        start: t + idx * 0.028 + Math.random() * 0.015,
+                        duration: 0.12, type: 'sine',
+                        freqStart: f, freqEnd: f * 1.08, gain: 0.06, attack: 0.003
                     });
-                }
+                });
                 this.playNoiseBurst({
-                    start: t, duration: 0.22, bufferType: 'white', filterType: 'highpass',
-                    freqStart: 5500, freqEnd: 7500, q: 1, gain: 0.05, attack: 0.01
+                    start: t, duration: 0.16, bufferType: 'white', filterType: 'highpass',
+                    freqStart: 5000, freqEnd: 6500, q: 1.2, gain: 0.07, attack: 0.01
                 });
             },
 
-            // 6) Boncuk Dökülmesi & Çıtır ASMR Floam Sıkıştırması
-            crunchBeads(intensity = 1.0, count = 9) {
+            // 6) Çok Katmanlı Çıtır Floam Boncuk ASMR Sesi
+            crunchBeads(intensity = 0.9, count = 9) {
                 const t = this.ctx.currentTime;
-                const total = Math.max(4, Math.round(count * intensity));
-                for (let i = 0; i < total; i++) {
-                    const dt = t + Math.random() * 0.18;
-                    const f = 1900 + Math.random() * 3400;
-                    // Keskin kısa boncuk sürtünme/çıtırtı taneciği
+                for (let i = 0; i < count; i++) {
+                    const dt = t + Math.random() * 0.16;
+                    const freq = 1400 + Math.random() * 2800;
                     this.playNoiseBurst({
-                        start: dt, duration: 0.014 + Math.random() * 0.018,
+                        start: dt, duration: 0.022 + Math.random() * 0.018,
                         bufferType: 'white', filterType: 'bandpass',
-                        freqStart: f, freqEnd: f * (0.75 + Math.random() * 0.5),
-                        q: 4.5 + Math.random() * 4, gain: (0.14 + Math.random() * 0.12) * intensity, attack: 0.0015
+                        freqStart: freq, freqEnd: freq * 0.7, q: 4.5,
+                        gain: (0.14 + Math.random() * 0.12) * intensity, attack: 0.001
                     });
-                    // Hafif içi boş köpük boncuk tıkırtısı
-                    if (Math.random() < 0.5) {
-                        this.playToneSweep({
-                            start: dt, duration: 0.022, type: 'triangle',
-                            freqStart: 900 + Math.random() * 1100, freqEnd: 400 + Math.random() * 300,
-                            gain: 0.06 * intensity, attack: 0.001
-                        });
-                    }
                 }
             },
 
-            // 7) Fimo Meyve Dilimi Serpme (Yumuşak Kauçuk Tıkırtıları)
+            // 7) Fimo Meyve Dilimi Yumuşak Tıkırtısı
             dropFruits() {
                 const t = this.ctx.currentTime;
-                for (let i = 0; i < 5; i++) {
-                    const dt = t + i * 0.042 + Math.random() * 0.015;
-                    const f = 480 + Math.random() * 280;
+                for (let i = 0; i < 4; i++) {
+                    const dt = t + i * 0.045 + Math.random() * 0.015;
+                    const f = 520 + Math.random() * 340;
                     this.playToneSweep({
-                        start: dt, duration: 0.045, type: 'sine',
-                        freqStart: f, freqEnd: f * 0.55, gain: 0.12, attack: 0.002
-                    });
-                    this.playNoiseBurst({
-                        start: dt, duration: 0.025, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 1200, freqEnd: 800, q: 3, gain: 0.09, attack: 0.002
+                        start: dt, duration: 0.045, type: 'triangle',
+                        freqStart: f, freqEnd: f * 0.65, gain: 0.12, attack: 0.002
                     });
                 }
             },
 
-            // 8) Sepet Seçme / Hasır Tıkırtısı
+            // 8) Sepet Seçme Sesi
             basketPick() {
                 const t = this.ctx.currentTime;
                 this.playNoiseBurst({
                     start: t, duration: 0.09, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 700, freqEnd: 1500, q: 2.5, gain: 0.22, attack: 0.006
+                    freqStart: 900, freqEnd: 1600, q: 2.2, gain: 0.14, attack: 0.005
                 });
                 this.playToneSweep({
-                    start: t + 0.02, duration: 0.08, type: 'triangle',
-                    freqStart: 280, freqEnd: 420, gain: 0.14, attack: 0.005
+                    start: t + 0.02, duration: 0.12, type: 'sine',
+                    freqStart: 360, freqEnd: 640, gain: 0.15, attack: 0.005
                 });
             },
 
-            // 9) Sepetten Çıkarma (Rafa geri koyma tıkı)
+            // 9) Sepetten Çıkarma Sesi
             removeItem() {
                 const t = this.ctx.currentTime;
                 this.playToneSweep({
-                    start: t, duration: 0.08, type: 'sine',
-                    freqStart: 360, freqEnd: 170, gain: 0.14, attack: 0.004
-                });
-                this.playNoiseBurst({
-                    start: t + 0.03, duration: 0.05, bufferType: 'pink', filterType: 'lowpass',
-                    freqStart: 900, freqEnd: 350, q: 1.5, gain: 0.14, attack: 0.003
+                    start: t, duration: 0.11, type: 'sine',
+                    freqStart: 440, freqEnd: 210, gain: 0.13, attack: 0.004
                 });
             },
 
-            // 10) Karıştırma Kabı ASMR (Kıvam yüzdesine göre suludan yoğun slime şapırtısına!)
-            stirSlime(meta = {}) {
+            // 10) Dinamik Karıştırma Sesi (Sulu çalkalanmadan yoğun slime yoğurmasına)
+            stirSlime({ progress = 0, hasBeads = false } = {}) {
                 const nowMs = performance.now();
                 if (nowMs - this.lastStirAt < 95) return;
                 this.lastStirAt = nowMs;
-
                 const t = this.ctx.currentTime;
-                const prog = (meta.progress || 0) / 100; // 0 = sulu, 1 = yoğun slime
-                const isThick = prog > 0.45;
+                const thick = Math.max(0, Math.min(1, progress / 100));
+                const fLow = 850 - thick * 420;
+                const fHigh = 1750 - thick * 680;
 
-                // Islak slime şapırtı dalgası (bandpass sweep)
-                const f1 = isThick ? (280 + Math.random() * 180) : (520 + Math.random() * 280);
-                const f2 = isThick ? (950 + Math.random() * 450) : (1600 + Math.random() * 650);
                 this.playNoiseBurst({
-                    start: t, duration: 0.11 + prog * 0.06,
+                    start: t, duration: 0.11 + thick * 0.05,
                     bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: f1, freqEnd: f2,
-                    q: isThick ? 6.5 : 3.8, gain: 0.24, attack: 0.015
+                    freqStart: fLow, freqEnd: fHigh, q: 3.2 + thick * 3.5,
+                    gain: 0.16 + thick * 0.06, attack: 0.012
                 });
-
-                // Kaşık sürtünme & vakum "şlop" tonu
                 this.playToneSweep({
-                    start: t + 0.015, duration: 0.085, type: 'sine',
-                    freqStart: isThick ? 150 + Math.random() * 60 : 260 + Math.random() * 110,
-                    freqEnd: isThick ? 290 + Math.random() * 90 : 480 + Math.random() * 140,
-                    gain: 0.12, attack: 0.01
+                    start: t, duration: 0.09, type: 'sine',
+                    freqStart: 260 - thick * 90, freqEnd: 420 - thick * 110,
+                    gain: 0.10 + thick * 0.06, attack: 0.01
                 });
-
-                if (meta.hasBeads && Math.random() < 0.65) {
+                if (hasBeads && Math.random() < 0.65) {
                     this.crunchBeads(0.55, 4);
                 }
             },
 
-            // 11) Slime Dürtme (ASMR Poke - Kıvama göre değişen ıslak squelch / pofuduk / tok)
+            // 11) Kıvama Duyarlı Islak Dürtme (ASMR Poke)
             pokeSlime(slime = {}) {
                 const t = this.ctx.currentTime;
-                const cons = slime.consistency || 'ideal';
+                const c = slime.consistency || 'ideal';
+                const isFluffy = !!slime.isFluffy;
+                const isGlossy = !!slime.isGlossy;
 
-                if (cons === 'rock' || cons === 'stiff') {
-                    // Sert/lastiksi tok parmak darbesi
-                    this.playToneSweep({
-                        start: t, duration: 0.075, type: 'triangle',
-                        freqStart: 240 + Math.random() * 40, freqEnd: 88, gain: 0.28, attack: 0.002
-                    });
-                    this.playNoiseBurst({
-                        start: t, duration: 0.04, bufferType: 'pink', filterType: 'lowpass',
-                        freqStart: 950, freqEnd: 350, q: 1.5, gain: 0.18, attack: 0.002
-                    });
-                } else if (cons === 'soupy') {
-                    // Cıvık sulu şlop
-                    this.playToneSweep({
-                        start: t, duration: 0.11, type: 'sine',
-                        freqStart: 310 + Math.random() * 90, freqEnd: 740 + Math.random() * 160, gain: 0.18, attack: 0.004
-                    });
-                    this.playNoiseBurst({
-                        start: t, duration: 0.12, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 700, freqEnd: 2200, q: 5.5, gain: 0.24, attack: 0.008
-                    });
-                } else if (slime.isFluffy) {
-                    // Pofuduk hava dolu "pof-şlap"
-                    this.playToneSweep({
-                        start: t, duration: 0.095, type: 'sine',
-                        freqStart: 190 + Math.random() * 40, freqEnd: 105, gain: 0.24, attack: 0.006
-                    });
-                    this.playNoiseBurst({
-                        start: t, duration: 0.10, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 500, freqEnd: 1500, q: 2.6, gain: 0.25, attack: 0.01
-                    });
-                    // Küçük köpük baloncuk çıtı
-                    this.playToneSweep({
-                        start: t + 0.045, duration: 0.04, type: 'sine',
-                        freqStart: 520, freqEnd: 980, gain: 0.09, attack: 0.002
-                    });
-                } else {
-                    // İdeal / Glossy ıslak ASMR dürtme ("thwock + wet squelch")
-                    this.playToneSweep({
-                        start: t, duration: 0.085, type: 'sine',
-                        freqStart: 215 + Math.random() * 55, freqEnd: 92, gain: 0.26, attack: 0.003
-                    });
-                    // Parmak çıkarken oluşan ıslak vakum şapırtısı
-                    this.playNoiseBurst({
-                        start: t + 0.01, duration: 0.095, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 420 + Math.random() * 160, freqEnd: 1950 + Math.random() * 450,
-                        q: slime.isGlossy ? 8.5 : 6.0, gain: 0.30, attack: 0.006
-                    });
-                    // İkincil ince parlak şapırtı (glossy ASMR)
-                    this.playToneSweep({
-                        start: t + 0.032, duration: 0.055, type: 'sine',
-                        freqStart: 420 + Math.random() * 120, freqEnd: 1080 + Math.random() * 250,
-                        gain: 0.11, attack: 0.003
-                    });
-                }
+                const pitchBase = c === 'rock' ? 140 : c === 'stiff' ? 185 : c === 'soupy' ? 320 : 235;
+                this.playToneSweep({
+                    start: t, duration: c === 'rock' ? 0.055 : 0.095,
+                    type: c === 'rock' ? 'triangle' : 'sine',
+                    freqStart: pitchBase * 1.4, freqEnd: pitchBase * 0.58,
+                    gain: 0.22, attack: 0.003
+                });
+
+                this.playNoiseBurst({
+                    start: t + 0.005, duration: isFluffy ? 0.12 : 0.09,
+                    bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: isGlossy ? 1400 : 820,
+                    freqEnd: isGlossy ? 2600 : 420,
+                    q: isGlossy ? 5.5 : 3.2,
+                    gain: isFluffy ? 0.16 : 0.22, attack: 0.004
+                });
 
                 if (slime.hasBeads) {
-                    this.crunchBeads(0.85, 8);
+                    this.crunchBeads(0.85, 7);
                 }
             },
 
-            // 12) Slime Tutma & Çekiştirme (Hıza duyarlı yapışkan gerilme + mikro baloncuklar)
+            // 12) Slime Kavrama / Dokunma Vakum Sesi
             grabSlime(slime = {}) {
                 const t = this.ctx.currentTime;
-                this.playToneSweep({
-                    start: t, duration: 0.10, type: 'sine',
-                    freqStart: 165, freqEnd: 290, gain: 0.18, attack: 0.008
-                });
                 this.playNoiseBurst({
-                    start: t, duration: 0.11, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 380, freqEnd: 1100, q: 5.2, gain: 0.24, attack: 0.012
+                    start: t, duration: 0.085, bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: 500, freqEnd: 1150, q: 4.0, gain: 0.18, attack: 0.006
                 });
-                if (slime.hasBeads) this.crunchBeads(0.7, 6);
+                this.playToneSweep({
+                    start: t, duration: 0.075, type: 'sine',
+                    freqStart: 180, freqEnd: 290, gain: 0.13, attack: 0.005
+                });
+                if (slime.hasBeads) this.crunchBeads(0.65, 5);
             },
 
-            stretchSlime({ speed = 10, slime = {} }) {
+            // 13) Esnetme & Yapışkan Gerilme + Mikro Çıtırtılar
+            stretchSlime({ speed = 10, slime = {} } = {}) {
                 const nowMs = performance.now();
                 if (nowMs - this.lastStretchAt < 85) return;
                 this.lastStretchAt = nowMs;
-
                 const t = this.ctx.currentTime;
                 const norm = Math.min(1, speed / 35);
-                // Yapışkan zar gerilmesi sesi
+
                 this.playNoiseBurst({
-                    start: t, duration: 0.09 + norm * 0.05,
-                    bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 450 + norm * 400, freqEnd: 1350 + norm * 900,
-                    q: 6.5, gain: 0.10 + norm * 0.14, attack: 0.015
+                    start: t, duration: 0.11, bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: 420 + norm * 380, freqEnd: 1050 + norm * 750,
+                    q: 4.5, gain: 0.11 + norm * 0.12, attack: 0.015
                 });
-                // Esnerken rastgele patlayan minik hava kabarcıkları
-                if (Math.random() < 0.38) {
-                    const bf = 650 + Math.random() * 650;
+
+                if (norm > 0.35 && Math.random() < 0.45) {
+                    // Mikro hava kabarcığı çıtlaması
                     this.playToneSweep({
-                        start: t + 0.02, duration: 0.035, type: 'sine',
-                        freqStart: bf * 0.65, freqEnd: bf * 1.4, gain: 0.075, attack: 0.002
+                        start: t + 0.02, duration: 0.032, type: 'sine',
+                        freqStart: 950 + Math.random() * 500, freqEnd: 1900,
+                        gain: 0.08, attack: 0.002
                     });
                 }
-                if (slime.hasBeads && Math.random() < 0.55) {
-                    this.crunchBeads(0.45 + norm * 0.4, 4);
+                if (slime.hasBeads && Math.random() < 0.7) {
+                    this.crunchBeads(0.5 + norm * 0.4, 5);
                 }
             },
 
-            // 13) Baloncuk Şişirme (Hava dolan ince zar gerilmesi)
+            // 14) Baloncuk Şişirme Sesi
             bubbleInflate() {
                 const t = this.ctx.currentTime;
                 this.playToneSweep({
-                    start: t, duration: 0.20, type: 'sine',
-                    freqStart: 220, freqEnd: 560, gain: 0.14, attack: 0.03
+                    start: t, duration: 0.19, type: 'sine',
+                    freqStart: 220, freqEnd: 540, gain: 0.16, attack: 0.02
                 });
                 this.playNoiseBurst({
-                    start: t, duration: 0.19, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 600, freqEnd: 1850, q: 4.5, gain: 0.14, attack: 0.03
+                    start: t, duration: 0.18, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 900, freqEnd: 1900, q: 2.5, gain: 0.09, attack: 0.025
                 });
             },
 
-            // 14) Baloncuk Patlatma (Keskin, doyurucu slime balonu "PLOP!")
+            // 15) Gerçekçi Baloncuk Patlatma ("Pıt!")
             bubblePop() {
                 const t = this.ctx.currentTime;
-                const base = 540 + Math.random() * 260;
-                // Keskin anlık hava patlaması
                 this.playToneSweep({
                     start: t, duration: 0.055, type: 'sine',
-                    freqStart: base, freqEnd: base * 2.15, gain: 0.28, attack: 0.0015
+                    freqStart: 360, freqEnd: 1350, gain: 0.28, attack: 0.002
                 });
-                // Hemen ardından ince ıslak zar şapırtısı
                 this.playNoiseBurst({
-                    start: t + 0.005, duration: 0.045, bufferType: 'white', filterType: 'bandpass',
-                    freqStart: 2200, freqEnd: 950, q: 3.2, gain: 0.24, attack: 0.0015
+                    start: t + 0.008, duration: 0.045, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 1800, freqEnd: 900, q: 2.2, gain: 0.18, attack: 0.001
                 });
             },
 
-            // 15) Zıplat & Yoğur (Çift katmanlı derin vakumlu slime yoğurma + çıtırtılar)
+            // 16) Zıplat & Yoğur (Derin Çok Katmanlı Şapırtı)
             squishKnead(slime = {}) {
                 const t = this.ctx.currentTime;
-                [0, 0.11].forEach((delay, idx) => {
-                    this.playToneSweep({
-                        start: t + delay, duration: 0.13, type: 'sine',
-                        freqStart: idx === 0 ? 185 : 230, freqEnd: idx === 0 ? 90 : 120,
-                        gain: 0.26, attack: 0.008
-                    });
+                [0, 0.075, 0.155].forEach((dt, idx) => {
                     this.playNoiseBurst({
-                        start: t + delay, duration: 0.14, bufferType: 'pink', filterType: 'bandpass',
-                        freqStart: 350 + idx * 140, freqEnd: 1750 + idx * 350,
-                        q: 6.2, gain: 0.30, attack: 0.012
+                        start: t + dt, duration: 0.10, bufferType: 'pink', filterType: 'bandpass',
+                        freqStart: 500 + idx * 240, freqEnd: 1400 + idx * 180, q: 4.2,
+                        gain: 0.21, attack: 0.008
+                    });
+                    this.playToneSweep({
+                        start: t + dt, duration: 0.09, type: 'sine',
+                        freqStart: 290 - idx * 30, freqEnd: 145, gain: 0.18, attack: 0.004
                     });
                 });
-                // Yoğururken patlayan 2-3 baloncuk
-                for (let i = 0; i < 3; i++) {
-                    const dt = t + 0.05 + i * 0.065;
-                    this.playToneSweep({
-                        start: dt, duration: 0.04, type: 'sine',
-                        freqStart: 500 + i * 150, freqEnd: 1100 + i * 220, gain: 0.11, attack: 0.002
-                    });
-                }
                 if (slime.hasBeads) this.crunchBeads(1.0, 12);
             },
 
-            // 16) Kavanoz Kapağı Açma (Çevirme + Vakumlu "POPT!")
+            // 17) Kavanoz Kapağı Vakumlu Açılma Sesi
             jarOpen() {
                 const t = this.ctx.currentTime;
-                // Kapak dişli sürtünmesi
                 this.playNoiseBurst({
-                    start: t, duration: 0.14, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 1200, freqEnd: 2400, q: 3.5, gain: 0.16, attack: 0.01
+                    start: t, duration: 0.08, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 1200, freqEnd: 2400, q: 3.0, gain: 0.11, attack: 0.005
                 });
-                // Vakumlu kapak açılma pop sesi
                 this.playToneSweep({
-                    start: t + 0.12, duration: 0.075, type: 'sine',
-                    freqStart: 210, freqEnd: 690, gain: 0.28, attack: 0.002
-                });
-                this.playNoiseBurst({
-                    start: t + 0.125, duration: 0.05, bufferType: 'white', filterType: 'bandpass',
-                    freqStart: 1800, freqEnd: 900, q: 2.5, gain: 0.18, attack: 0.002
+                    start: t + 0.07, duration: 0.085, type: 'sine',
+                    freqStart: 240, freqEnd: 740, gain: 0.24, attack: 0.003
                 });
             },
 
-            // 17) Kavanoz Kapağı Kapatma (Tok oturtma)
+            // 18) Kavanoz Kapağı Kapanma Sesi
             jarClose() {
                 const t = this.ctx.currentTime;
                 this.playToneSweep({
-                    start: t, duration: 0.065, type: 'triangle',
-                    freqStart: 320, freqEnd: 115, gain: 0.22, attack: 0.002
+                    start: t, duration: 0.07, type: 'triangle',
+                    freqStart: 520, freqEnd: 190, gain: 0.20, attack: 0.003
                 });
                 this.playNoiseBurst({
-                    start: t + 0.04, duration: 0.11, bufferType: 'pink', filterType: 'bandpass',
-                    freqStart: 2000, freqEnd: 950, q: 3, gain: 0.14, attack: 0.005
+                    start: t + 0.04, duration: 0.05, bufferType: 'pink', filterType: 'lowpass',
+                    freqStart: 900, freqEnd: 350, q: 1.5, gain: 0.13, attack: 0.002
                 });
             },
 
-            // 18) Işık Anahtarı ("Çıt!")
+            // 18b) Mekanik Işık Anahtarı Sesi
             lightSwitch() {
                 const t = this.ctx.currentTime;
-                this.playNoiseBurst({
-                    start: t, duration: 0.022, bufferType: 'white', filterType: 'highpass',
-                    freqStart: 2600, freqEnd: 4000, q: 2, gain: 0.24, attack: 0.001
-                });
-                this.playToneSweep({
-                    start: t + 0.012, duration: 0.025, type: 'square',
-                    freqStart: 1200, freqEnd: 450, gain: 0.08, attack: 0.001
+                [0, 0.022].forEach((dt, idx) => {
+                    this.playNoiseBurst({
+                        start: t + dt, duration: 0.016, bufferType: 'white', filterType: 'highpass',
+                        freqStart: idx === 0 ? 2200 : 3200, freqEnd: 4000, q: 2.0,
+                        gain: idx === 0 ? 0.16 : 0.22, attack: 0.001
+                    });
                 });
             },
 
@@ -1613,6 +1607,66 @@
                 this.playToneSweep({
                     start: t, duration: 0.024, type: 'sine',
                     freqStart: 780, freqEnd: 520, gain: 0.075, attack: 0.001
+                });
+            },
+
+            // 19b) Şişeden Sürekli Kıvamlı Sıvı Akışı (Basılı tuttukça glug-glug şapırtı)
+            pourStreamTick(isGel = false) {
+                const nowMs = performance.now();
+                if (nowMs - this.lastPourTickAt < 115) return;
+                this.lastPourTickAt = nowMs;
+                const t = this.ctx.currentTime;
+                const f = (isGel ? 320 : 230) + Math.random() * 90;
+                this.playToneSweep({
+                    start: t, duration: 0.095, type: 'sine',
+                    freqStart: f, freqEnd: f * 1.65, gain: 0.14, attack: 0.01
+                });
+                this.playNoiseBurst({
+                    start: t, duration: 0.10, bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: 500, freqEnd: 1350, q: 4.5, gain: 0.12, attack: 0.012
+                });
+            },
+
+            // 19c) Pipetten Tek Berrak Boraks Damlası ("Plip!")
+            boraxDrop() {
+                const t = this.ctx.currentTime;
+                const f = 620 + Math.random() * 240;
+                this.playToneSweep({
+                    start: t, duration: 0.068, type: 'sine',
+                    freqStart: f * 0.65, freqEnd: f * 1.65, gain: 0.20, attack: 0.003
+                });
+                this.playNoiseBurst({
+                    start: t + 0.008, duration: 0.035, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 2200, freqEnd: 3400, q: 3.5, gain: 0.06, attack: 0.002
+                });
+            },
+
+            // 19d) Tıraş Köpüğü Sürekli Aerosol Fısıltısı
+            foamStreamTick() {
+                const nowMs = performance.now();
+                if (nowMs - this.lastFoamTickAt < 130) return;
+                this.lastFoamTickAt = nowMs;
+                const t = this.ctx.currentTime;
+                this.playNoiseBurst({
+                    start: t, duration: 0.16, bufferType: 'white', filterType: 'bandpass',
+                    freqStart: 2400 + Math.random() * 400, freqEnd: 3600, q: 1.5, gain: 0.17, attack: 0.02
+                });
+                this.playNoiseBurst({
+                    start: t, duration: 0.15, bufferType: 'pink', filterType: 'lowpass',
+                    freqStart: 1100, freqEnd: 650, q: 1, gain: 0.12, attack: 0.02
+                });
+            },
+
+            // 19e) Kaşıkla Fazla Malzemeyi Geri Alma Sesi
+            scoopOut() {
+                const t = this.ctx.currentTime;
+                this.playNoiseBurst({
+                    start: t, duration: 0.12, bufferType: 'pink', filterType: 'bandpass',
+                    freqStart: 1200, freqEnd: 480, q: 4.0, gain: 0.19, attack: 0.008
+                });
+                this.playToneSweep({
+                    start: t + 0.02, duration: 0.09, type: 'sine',
+                    freqStart: 380, freqEnd: 180, gain: 0.13, attack: 0.005
                 });
             },
 
@@ -1674,6 +1728,10 @@
                     case 'jar_close': SoundEngine.jarClose(); break;
                     case 'light_switch': SoundEngine.lightSwitch(); break;
                     case 'slider_tick': SoundEngine.sliderTick(); break;
+                    case 'pour_stream_tick': SoundEngine.pourStreamTick(!!payload.isGel); break;
+                    case 'borax_drop': SoundEngine.boraxDrop(); break;
+                    case 'foam_stream_tick': SoundEngine.foamStreamTick(); break;
+                    case 'scoop_out': SoundEngine.scoopOut(); break;
                     case 'success': SoundEngine.successChime(); break;
                     case 'ui_pop':
                     case 'pop':
@@ -1892,6 +1950,7 @@
         }
 
         function blendBasketColors(entries) {
+            const activeEntries = entries.filter(e => e.amount > 0);
             let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
             let secondaryColor = null;
             let maxGelColor = null;
@@ -1906,7 +1965,7 @@
             let lotionMl = 0;
             const decorItems = [];
 
-            entries.forEach(({ item, amount }) => {
+            activeEntries.forEach(({ item, amount }) => {
                 if (item.category === 'base') {
                     if (item.isClear) {
                         clearMl += amount;
@@ -2001,7 +2060,7 @@
            4. KALİTE VE ORAN HESAPLAMA MOTORU
            ============================================================================ */
         function evaluateSlimeRecipe() {
-            const entries = Object.values(state.basket);
+            const entries = Object.values(state.basket).filter(e => e.amount > 0);
             let baseMl = 0;
             let gelMl = 0;
             let addonMl = 0;
@@ -2218,7 +2277,10 @@
 
             // Play ekranından çıkılıyorsa animasyonu durdur
             if (viewName !== 'play') stopPlayLoop();
-            if (viewName !== 'studio') stopMixLoop();
+            if (viewName !== 'studio') {
+                stopMixLoop();
+                stopPourLoop();
+            }
 
             if (viewName === 'shop') {
                 document.getElementById('shop-banner-avatar').innerHTML = createCharacterSVG(state.selectedCharacter);
@@ -2537,10 +2599,12 @@
 
             if (state.basket[productId]) {
                 delete state.basket[productId];
+                if (state.activePourId === productId) state.activePourId = null;
                 playSound('remove');
                 showToast(`${item.name} sepetten çıkarıldı.`, 'info');
             } else {
-                state.basket[productId] = { item, amount: item.defaultMl };
+                // Canlı dökme tezgâhında kullanıcı bizzat döksün diye 0 ml/gr ile sepete eklenir
+                state.basket[productId] = { item, amount: 0 };
                 playProductAddSound(item);
                 showToast(`${item.name} sepete eklendi! 🧺`, 'success');
             }
@@ -2644,27 +2708,109 @@
             document.getElementById('studio-step-mixing').classList.toggle('hidden', step !== 2);
             document.getElementById('studio-step-result').classList.toggle('hidden', step !== 3);
 
+            if (step !== 1) stopPourLoop();
+            else if (state.currentView === 'studio' && Object.keys(state.basket).length > 0) {
+                requestAnimationFrame(() => initPourCanvas());
+            }
+
             [1, 2, 3].forEach(n => {
                 const pill = document.getElementById(`step-pill-${n}`);
+                if (!pill) return;
                 if (n === step) {
                     pill.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2 bg-purple-600 text-white border-purple-600 shadow';
                 } else if (n < step) {
                     pill.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2 bg-emerald-100 text-emerald-700 border-emerald-300';
                 } else {
-                    pill.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2 bg-white text-purple-400 border-purple-200';
+                    pill.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-bold border-2 bg-white text-purple-400 border-purple-100';
                 }
             });
+        }
+
+        /* ---------------- AŞAMA 1: DOKUNMATİK CANLI DÖKME TEZGÂHI MOTORU ---------------- */
+        let pourAnimId = null;
+        const pourSim = {
+            isHolding: false,
+            tilt: 0,           // 0..1 şişe eğilme açısı
+            pumpPress: 0,      // 0..1 pompa basılma animasyonu
+            dropperSqueeze: 0, // 0..1 pipet sıkılma animasyonu
+            shakeX: 0,         // kavanoz sallama yatay kayması
+            shakeVel: 0,
+            lastPointerX: null,
+            lastShakeEmit: 0,
+            holdAccum: 0,
+            dropAccum: 0,
+            particles: [],     // Düşen damlalar, akış tanecikleri, köpük, sim, boncuk, meyve
+            ripples: [],       // Kabın sıvı yüzeyindeki halkalar
+            bowlDecor: [],     // Kabın içine düşmüş kalıcı süsleme tanecikleri
+            wavePhase: 0,
+            canvasBound: false
+        };
+
+        // Malzemenin gerçekçi dökme mekaniği türünü döndür
+        function getToolMode(item) {
+            if (!item) return 'bottle';
+            if (item.category === 'borax') return 'dropper';
+            if (item.category === 'addon') {
+                return item.addonType === 'foam' ? 'spray' : 'pump';
+            }
+            if (item.category === 'decor') return 'shaker';
+            return 'bottle'; // base & gel
+        }
+
+        function getToolGuide(item) {
+            const mode = getToolMode(item);
+            if (mode === 'dropper') {
+                return {
+                    hint: '💧 Dokun & Damlat (+2 ml)',
+                    btnIcon: '💧',
+                    btnText: 'Pipeti Sık & Damlat',
+                    instruction: 'Kaba dokunarak veya basılı tutarak pipetle damla damla Boraks ekle!'
+                };
+            }
+            if (mode === 'spray') {
+                return {
+                    hint: '☁️ Basılı Tut & Sık',
+                    btnIcon: '☁️',
+                    btnText: 'Basılı Tut & Köpük Sık',
+                    instruction: 'Sprey kapağına basılı tuttukça kaba pofuduk tıraş köpüğü sıkılır!'
+                };
+            }
+            if (mode === 'pump') {
+                return {
+                    hint: '🧴 Dokun & Pompala (+5 ml)',
+                    btnIcon: '🧴',
+                    btnText: 'Pompalı Şişeye Bas',
+                    instruction: 'Şişeye her dokunuşunda 1 pompa (+5 ml) kremsi doku eklenir!'
+                };
+            }
+            if (mode === 'shaker') {
+                return {
+                    hint: '✨ Parmağınla Salla / Dokun',
+                    btnIcon: '✨',
+                    btnText: 'Salla & Serp',
+                    instruction: 'Kavanozu kabın üstünde parmağınla sağa-sola salla veya dokunarak serp!'
+                };
+            }
+            return {
+                hint: '🫗 Basılı Tut & Eğip Dök',
+                btnIcon: '🫗',
+                btnText: 'Basılı Tut & Dök',
+                instruction: 'Kabın üstüne basılı tut: şişe eğilir ve parmağını çekene kadar kıvamlı sıvı akar!'
+            };
         }
 
         function renderStudioRatios() {
             const entries = Object.values(state.basket);
             const warning = document.getElementById('studio-empty-warning');
-            const container = document.getElementById('ratio-categories-container');
+            const workbench = document.getElementById('pour-workbench-area');
+            const trayContainer = document.getElementById('pour-tray-container');
+            const boraxBanner = document.getElementById('studio-borax-missing-banner');
             const startBtn = document.getElementById('start-mixing-btn');
 
             if (entries.length === 0) {
                 warning.classList.remove('hidden');
-                container.innerHTML = '';
+                workbench.classList.add('hidden');
+                stopPourLoop();
                 startBtn.disabled = true;
                 startBtn.classList.add('opacity-50', 'cursor-not-allowed');
                 updateRatioSummaryUI();
@@ -2672,142 +2818,862 @@
             }
 
             warning.classList.add('hidden');
-            startBtn.disabled = false;
-            startBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            workbench.classList.remove('hidden');
 
-            // Kategorilere grupla
+            // Aktif seçili ürün yoksa ilkini seç (mümkünse baz tutkal)
+            if (!state.activePourId || !state.basket[state.activePourId]) {
+                const firstBase = entries.find(e => e.item.category === 'base') || entries[0];
+                state.activePourId = firstBase.item.id;
+            }
+
+            // Boraks eksik mi kontrol et
+            const hasBorax = entries.some(e => e.item.category === 'borax');
+            boraxBanner.classList.toggle('hidden', hasBorax);
+
+            // Kategorilere göre dokunmatik malzeme tepsisini çiz
             const groups = [
-                { key: 'base', title: '🎨 Baz Tutkal (Şeffaf & Renkli)', color: 'pink', desc: 'Slime\'ın ana tabanını oluşturur.' },
-                { key: 'gel', title: '✨ Renkli / Metalik / Fosforlu Jeller', color: 'purple', desc: 'Renk, parlaklık ve özel efekt verir.' },
-                { key: 'addon', title: '🧴 Doku Katkıları (Köpük, Şampuan, Losyon)', color: 'sky', desc: 'Pofudukluk, parlaklık ve esneklik dengesini ayarlar.' },
-                { key: 'borax', title: '🧪 Boraks Aktivatör', color: 'emerald', desc: 'Kıvamı oluşturan anahtar! Azı cıvık, fazlası sert yapar.' },
-                { key: 'decor', title: '🍓 Süslemeler (Sim, Boncuk & Meyve Dilimleri)', color: 'amber', desc: 'Slime\'a görsel şölen ve çıtır ASMR dokusu katar! (Aşırı ekleme dökülme yapabilir.)' }
+                { key: 'base', title: '🎨 Baz Tutkal (Şişeyi Eğ & Dök)', badge: 'bg-pink-100 text-pink-700' },
+                { key: 'gel', title: '✨ Slime Jelleri (Şişeyi Eğ & Dök)', badge: 'bg-purple-100 text-purple-700' },
+                { key: 'addon', title: '🧴 Köpük (Sprey) & Şampuan/Losyon (Pompa)', badge: 'bg-sky-100 text-sky-700' },
+                { key: 'borax', title: '🧪 Boraks (Pipetle Damlat)', badge: 'bg-emerald-100 text-emerald-700' },
+                { key: 'decor', title: '🍓 Süslemeler (Sallayarak Serp)', badge: 'bg-amber-100 text-amber-800' }
             ];
 
-            const borderMap = {
-                pink: 'border-pink-200',
-                purple: 'border-purple-200',
-                sky: 'border-sky-200',
-                emerald: 'border-emerald-200',
-                amber: 'border-amber-200'
-            };
-            const badgeMap = {
-                pink: 'bg-pink-100 text-pink-700',
-                purple: 'bg-purple-100 text-purple-700',
-                sky: 'bg-sky-100 text-sky-700',
-                emerald: 'bg-emerald-100 text-emerald-700',
-                amber: 'bg-amber-100 text-amber-800'
-            };
-
-            container.innerHTML = groups.map(g => {
+            trayContainer.innerHTML = groups.map(g => {
                 const itemsInGroup = entries.filter(e => e.item.category === g.key);
-                if (itemsInGroup.length === 0) {
-                    if (g.key === 'borax') {
-                        return `
-                        <div class="rounded-2xl p-4 bg-rose-50 border-2 border-dashed border-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <div class="font-display font-bold text-rose-800 text-sm">⚠️ Boraks (Aktivatör) Eksik!</div>
-                                <p class="text-xs text-rose-600">Boraks olmadan slime toplanmaz. İstersen hemen ekleyebilirsin.</p>
-                            </div>
-                            <button onclick="quickAddBorax()" class="btn-candy px-4 py-2 rounded-xl bg-emerald-500 text-white font-display font-bold text-xs shrink-0">
-                                + Saf Boraks Ekle
-                            </button>
-                        </div>`;
-                    }
-                    return '';
-                }
-
+                if (itemsInGroup.length === 0) return '';
                 return `
-                <div class="rounded-2xl p-4 bg-white border-2 ${borderMap[g.color] || 'border-purple-200'} shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h3 class="font-display font-bold text-purple-900 text-sm sm:text-base">${g.title}</h3>
-                            <p class="text-[11px] text-purple-500">${g.desc}</p>
-                        </div>
-                        <span id="group-total-${g.key}" class="text-xs font-extrabold px-2.5 py-1 rounded-full ${badgeMap[g.color] || 'bg-purple-100 text-purple-700'}"></span>
+                <div class="rounded-2xl p-3 bg-purple-50/50 border border-purple-100">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-display font-bold text-xs sm:text-sm text-purple-900">${g.title}</span>
+                        <span id="group-total-${g.key}" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${g.badge}">0</span>
                     </div>
-                    <div class="space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                         ${itemsInGroup.map(({ item, amount }) => {
+                            const active = state.activePourId === item.id;
                             const unit = item.unit || 'ml';
+                            const pctFill = Math.min(100, Math.round((amount / item.maxMl) * 100));
+                            const modeIcon = getToolGuide(item).btnIcon;
                             return `
-                            <div class="bg-purple-50/50 rounded-xl p-3 border border-purple-100">
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="w-7 h-7 rounded-lg border-2 border-white shadow shrink-0 flex items-center justify-center text-xs ${item.gelType === 'metallic' || item.decorType === 'glitter' ? 'metallic-shine' : ''}" style="background:${item.color}">
-                                            ${item.emoji || item.icon || (item.gelType === 'phosphor' ? '⚡' : '')}
-                                        </span>
-                                        <span class="font-bold text-xs sm:text-sm text-purple-900 truncate">${item.name}</span>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <button onclick="stepItemAmount('${item.id}', -5)" class="w-7 h-7 rounded-lg bg-white border border-purple-200 font-bold text-purple-700 hover:bg-purple-100">−</button>
-                                        <span id="val-${item.id}" class="min-w-[54px] text-center font-display font-bold text-sm text-pink-600">${amount} ${unit}</span>
-                                        <button onclick="stepItemAmount('${item.id}', 5)" class="w-7 h-7 rounded-lg bg-white border border-purple-200 font-bold text-purple-700 hover:bg-purple-100">+</button>
+                            <button type="button" onclick="selectPourItem('${item.id}')" class="relative text-left p-2.5 rounded-2xl border-2 transition-all flex items-center gap-2.5 ${active ? 'border-pink-500 bg-white shadow-md ring-4 ring-pink-200/70 scale-[1.02]' : 'border-purple-100 bg-white/90 hover:border-purple-300'}">
+                                <span class="w-10 h-10 rounded-xl border-2 border-white shadow shrink-0 flex items-center justify-center text-lg ${item.gelType === 'metallic' || item.decorType === 'glitter' ? 'metallic-shine' : ''}" style="background:${item.color}">
+                                    ${item.emoji || item.icon || modeIcon}
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-[11px] sm:text-xs text-purple-900 truncate">${item.name}</div>
+                                    <div id="tray-val-${item.id}" class="font-display font-bold text-xs ${amount > 0 ? 'text-emerald-600' : 'text-purple-400'}">${amount} ${unit}</div>
+                                    <div class="w-full h-1.5 bg-purple-100 rounded-full overflow-hidden mt-1">
+                                        <div id="tray-bar-${item.id}" class="h-full bg-gradient-to-r from-pink-500 to-purple-500 rounded-full transition-all" style="width:${pctFill}%"></div>
                                     </div>
                                 </div>
-                                <input type="range" id="slider-${item.id}" min="${item.minMl}" max="${item.maxMl}" step="1" value="${amount}" oninput="setItemAmount('${item.id}', this.value)" class="w-full">
-                                <div class="flex justify-between text-[10px] font-bold text-purple-400 mt-0.5">
-                                    <span>Az (${item.minMl} ${unit})</span>
-                                    <span>Çok (${item.maxMl} ${unit})</span>
-                                </div>
-                            </div>`;
+                            </button>`;
                         }).join('')}
                     </div>
                 </div>`;
             }).join('');
 
+            syncBowlDecorFromBasket();
+            updateActiveToolHeader();
             updateRatioSummaryUI();
+            requestAnimationFrame(() => initPourCanvas());
+        }
+
+        function selectPourItem(id) {
+            if (!state.basket[id]) return;
+            initAudio();
+            state.activePourId = id;
+            pourSim.isHolding = false;
+            pourSim.tilt = 0;
+            pourSim.shakeX = 0;
+            playSound('ui_pop');
+            renderStudioRatios();
+        }
+
+        function updateActiveToolHeader() {
+            const entry = state.basket[state.activePourId];
+            if (!entry) return;
+            const { item, amount } = entry;
+            const unit = item.unit || 'ml';
+            const guide = getToolGuide(item);
+
+            const swatch = document.getElementById('active-tool-swatch');
+            swatch.style.background = item.color;
+            swatch.textContent = item.emoji || item.icon || guide.btnIcon;
+
+            document.getElementById('active-tool-name').textContent = item.name;
+            document.getElementById('active-tool-instruction').textContent = guide.instruction;
+            document.getElementById('active-tool-badge').textContent = `${amount} / ${item.maxMl} ${unit}`;
+            document.getElementById('pour-floating-hint').textContent = guide.hint;
+            document.getElementById('pour-hold-btn-icon').textContent = guide.btnIcon;
+            document.getElementById('pour-hold-btn-text').textContent = guide.btnText;
+            document.getElementById('scale-active-label').textContent = `Seçili: ${amount} ${unit}`;
+        }
+
+        // Kabın içindeki süsleme parçacıklarını basket miktarına göre senkronize et
+        function syncBowlDecorFromBasket() {
+            pourSim.bowlDecor = [];
+            Object.values(state.basket).forEach(({ item, amount }) => {
+                if (item.category !== 'decor' || amount <= 0) return;
+                const count = Math.min(28, Math.ceil(amount * 0.75));
+                const palette = item.multiColors || [item.color];
+                for (let i = 0; i < count; i++) {
+                    pourSim.bowlDecor.push({
+                        type: item.decorType,
+                        color: palette[i % palette.length],
+                        emoji: item.emoji || item.icon,
+                        rx: (Math.random() - 0.5) * 1.45, // -0.72..0.72 bağıl X
+                        ry: Math.random() * 0.75,         // 0..0.75 bağıl derinlik
+                        size: item.decorType === 'glitter' ? 2.8 : item.decorType === 'bead' ? 5.2 : 14
+                    });
+                }
+            });
+        }
+
+        // Seçili malzemeye miktar ekle (dökme / damlatma / pompalama / serpme)
+        function addAmountToActive(delta, spawnX = null) {
+            const entry = state.basket[state.activePourId];
+            if (!entry) return false;
+            const { item } = entry;
+            if (entry.amount >= item.maxMl) {
+                pourSim.isHolding = false;
+                return false;
+            }
+            const prev = entry.amount;
+            entry.amount = Math.min(item.maxMl, Math.round(entry.amount + delta));
+            const added = entry.amount - prev;
+            if (added <= 0) return false;
+
+            // Tepsi rozeti ve çubuğunu anlık güncelle (DOM'u tamamen yeniden çizmeden)
+            const unit = item.unit || 'ml';
+            const valEl = document.getElementById(`tray-val-${item.id}`);
+            if (valEl) {
+                valEl.textContent = `${entry.amount} ${unit}`;
+                valEl.className = 'font-display font-bold text-xs text-emerald-600';
+            }
+            const barEl = document.getElementById(`tray-bar-${item.id}`);
+            if (barEl) {
+                barEl.style.width = `${Math.min(100, Math.round((entry.amount / item.maxMl) * 100))}%`;
+            }
+
+            if (item.category === 'decor') {
+                const palette = item.multiColors || [item.color];
+                const addCount = Math.min(4, Math.max(1, Math.round(added)));
+                for (let i = 0; i < addCount; i++) {
+                    if (pourSim.bowlDecor.length < 110) {
+                        pourSim.bowlDecor.push({
+                            type: item.decorType,
+                            color: palette[Math.floor(Math.random() * palette.length)],
+                            emoji: item.emoji || item.icon,
+                            rx: (Math.random() - 0.5) * 1.45,
+                            ry: Math.random() * 0.7,
+                            size: item.decorType === 'glitter' ? 2.8 : item.decorType === 'bead' ? 5.2 : 14
+                        });
+                    }
+                }
+            }
+
+            updateActiveToolHeader();
+            updateRatioSummaryUI();
+            return true;
+        }
+
+        function scoopOutActiveItem() {
+            const entry = state.basket[state.activePourId];
+            if (!entry || entry.amount <= 0) return;
+            initAudio();
+            const step = entry.item.category === 'borax' ? 2 : entry.item.category === 'decor' ? 3 : 10;
+            entry.amount = Math.max(0, entry.amount - step);
+            playSound('scoop_out');
+            syncBowlDecorFromBasket();
+            renderStudioRatios();
+            showToast(`🥄 ${entry.item.name} miktarından biraz geri alındı.`, 'info');
+        }
+
+        function resetActiveItemAmount() {
+            const entry = state.basket[state.activePourId];
+            if (!entry || entry.amount <= 0) return;
+            initAudio();
+            entry.amount = 0;
+            playSound('remove');
+            syncBowlDecorFromBasket();
+            renderStudioRatios();
         }
 
         function quickAddBorax() {
             toggleBasketItem('borax-classic');
+            state.activePourId = 'borax-classic';
             renderStudioRatios();
         }
 
-        function setItemAmount(id, val) {
-            if (!state.basket[id]) return;
-            const num = parseInt(val, 10);
-            state.basket[id].amount = num;
-            const unit = state.basket[id].item.unit || 'ml';
-            const lbl = document.getElementById(`val-${id}`);
-            if (lbl) lbl.textContent = `${num} ${unit}`;
-            playSound('slider_tick');
-            updateRatioSummaryUI();
+        // Tek vuruşluk aksiyonlar (Pipet damlatma, Pompalama, Kavanoz tık-serpme)
+        function triggerDiscretePourAction(canvasW) {
+            const entry = state.basket[state.activePourId];
+            if (!entry) return;
+            const { item } = entry;
+            const mode = getToolMode(item);
+            const cx = (canvasW || 360) * 0.5;
+
+            if (mode === 'dropper') {
+                pourSim.dropperSqueeze = 1;
+                if (addAmountToActive(2)) {
+                    playSound('borax_drop');
+                    pourSim.particles.push({
+                        kind: 'drop',
+                        x: cx + (Math.random() - 0.5) * 10,
+                        y: 122,
+                        vx: (Math.random() - 0.5) * 0.4,
+                        vy: 3.5,
+                        r: 6,
+                        color: item.color
+                    });
+                } else {
+                    showToast('Bu malzeme maksimum kapasiteye ulaştı!', 'warn');
+                }
+            } else if (mode === 'pump') {
+                pourSim.pumpPress = 1;
+                if (addAmountToActive(5)) {
+                    playSound('pump_lotion');
+                    for (let i = 0; i < 6; i++) {
+                        pourSim.particles.push({
+                            kind: 'glob',
+                            x: cx - 10 + (Math.random() - 0.5) * 14,
+                            y: 105 + i * 5,
+                            vx: (Math.random() - 0.5) * 1.4,
+                            vy: 3.8 + Math.random() * 2.2,
+                            r: 6 + Math.random() * 4,
+                            color: item.color
+                        });
+                    }
+                } else {
+                    showToast('Bu malzeme maksimum kapasiteye ulaştı!', 'warn');
+                }
+            } else if (mode === 'shaker') {
+                pourSim.shakeVel = (Math.random() > 0.5 ? 1 : -1) * 16;
+                emitShakerParticles(item, cx + pourSim.shakeX, 2);
+            }
         }
 
-        function stepItemAmount(id, delta) {
-            if (!state.basket[id]) return;
-            const entry = state.basket[id];
-            const next = Math.max(entry.item.minMl, Math.min(entry.item.maxMl, entry.amount + delta));
-            entry.amount = next;
-            const unit = entry.item.unit || 'ml';
-            const slider = document.getElementById(`slider-${id}`);
-            if (slider) slider.value = next;
-            const lbl = document.getElementById(`val-${id}`);
-            if (lbl) lbl.textContent = `${next} ${unit}`;
-            playSound('slider_tick');
-            updateRatioSummaryUI();
+        function emitShakerParticles(item, originX, addGrams = 1) {
+            if (!addAmountToActive(addGrams)) return;
+            if (item.decorType === 'glitter') playSound('sprinkle_glitter');
+            else if (item.decorType === 'bead') playSound('crunch', { intensity: 0.65, count: 5 });
+            else playSound('drop_fruit');
+
+            const palette = item.multiColors || [item.color, item.secondaryColor || item.color];
+            const count = item.decorType === 'glitter' ? 10 : item.decorType === 'bead' ? 6 : 3;
+            for (let i = 0; i < count; i++) {
+                pourSim.particles.push({
+                    kind: item.decorType,
+                    x: originX + (Math.random() - 0.5) * 44,
+                    y: 112 + Math.random() * 14,
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: 2.2 + Math.random() * 2.6,
+                    r: item.decorType === 'glitter' ? 3 : item.decorType === 'bead' ? 5.5 : 15,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    emoji: item.emoji || item.icon,
+                    rot: Math.random() * Math.PI * 2
+                });
+            }
         }
 
-        function stepItemAmount(id, delta) {
-            if (!state.basket[id]) return;
-            const entry = state.basket[id];
-            const next = Math.max(entry.item.minMl, Math.min(entry.item.maxMl, entry.amount + delta));
-            entry.amount = next;
-            const unit = entry.item.unit || 'ml';
-            const slider = document.getElementById(`slider-${id}`);
-            if (slider) slider.value = next;
-            const lbl = document.getElementById(`val-${id}`);
-            if (lbl) lbl.textContent = `${next} ${unit}`;
-            playSound('pop');
-            updateRatioSummaryUI();
+        function initPourCanvas() {
+            const canvas = document.getElementById('pour-canvas');
+            const wrapper = document.getElementById('pour-canvas-wrapper');
+            if (!canvas || !wrapper) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = Math.max(280, Math.floor(rect.width));
+            canvas.height = Math.max(280, Math.floor(rect.height));
+
+            if (!pourSim.canvasBound) {
+                pourSim.canvasBound = true;
+
+                const startPourInput = (e) => {
+                    e.preventDefault();
+                    initAudio();
+                    const entry = state.basket[state.activePourId];
+                    if (!entry) return;
+                    const mode = getToolMode(entry.item);
+                    pourSim.isHolding = true;
+                    pourSim.holdAccum = 0;
+                    pourSim.dropAccum = 0;
+                    const r = canvas.getBoundingClientRect();
+                    pourSim.lastPointerX = (e.clientX ?? (e.touches?.[0]?.clientX || 0)) - r.left;
+
+                    if (mode === 'dropper' || mode === 'pump' || mode === 'shaker') {
+                        triggerDiscretePourAction(canvas.width);
+                    }
+                };
+
+                const movePourInput = (e) => {
+                    if (!pourSim.isHolding) return;
+                    const entry = state.basket[state.activePourId];
+                    if (!entry) return;
+                    if (getToolMode(entry.item) === 'shaker') {
+                        e.preventDefault();
+                        const r = canvas.getBoundingClientRect();
+                        const px = (e.clientX ?? (e.touches?.[0]?.clientX || 0)) - r.left;
+                        if (pourSim.lastPointerX !== null) {
+                            const dx = px - pourSim.lastPointerX;
+                            pourSim.shakeX = Math.max(-75, Math.min(75, pourSim.shakeX + dx * 0.85));
+                            const now = performance.now();
+                            if (Math.abs(dx) > 7 && now - pourSim.lastShakeEmit > 120) {
+                                pourSim.lastShakeEmit = now;
+                                emitShakerParticles(entry.item, canvas.width * 0.5 + pourSim.shakeX, 1);
+                            }
+                        }
+                        pourSim.lastPointerX = px;
+                    }
+                };
+
+                const endPourInput = () => {
+                    pourSim.isHolding = false;
+                    pourSim.lastPointerX = null;
+                };
+
+                canvas.addEventListener('pointerdown', startPourInput, { passive: false });
+                canvas.addEventListener('pointermove', movePourInput, { passive: false });
+                window.addEventListener('pointerup', endPourInput);
+                window.addEventListener('pointercancel', endPourInput);
+
+                // Alt taraftaki büyük dokunmatik "Basılı Tut & Dök" butonu da aynı mekaniği tetikler
+                const holdBtn = document.getElementById('pour-hold-btn');
+                if (holdBtn) {
+                    holdBtn.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        initAudio();
+                        const entry = state.basket[state.activePourId];
+                        if (!entry) return;
+                        pourSim.isHolding = true;
+                        pourSim.holdAccum = 0;
+                        pourSim.dropAccum = 0;
+                        const mode = getToolMode(entry.item);
+                        if (mode === 'dropper' || mode === 'pump' || mode === 'shaker') {
+                            triggerDiscretePourAction(canvas.width);
+                        }
+                    }, { passive: false });
+                    holdBtn.addEventListener('pointerup', endPourInput);
+                    holdBtn.addEventListener('pointerleave', endPourInput);
+                    holdBtn.addEventListener('pointercancel', endPourInput);
+                }
+
+                window.addEventListener('resize', () => {
+                    if (state.currentView === 'studio' && !document.getElementById('studio-step-ratios').classList.contains('hidden')) {
+                        const r = wrapper.getBoundingClientRect();
+                        if (r.width > 0) {
+                            canvas.width = Math.max(280, Math.floor(r.width));
+                            canvas.height = Math.max(280, Math.floor(r.height));
+                        }
+                    }
+                });
+            }
+
+            stopPourLoop();
+            renderPourLoop();
+        }
+
+        function stopPourLoop() {
+            if (pourAnimId) {
+                cancelAnimationFrame(pourAnimId);
+                pourAnimId = null;
+            }
+            pourSim.isHolding = false;
+        }
+
+        function renderPourLoop() {
+            const canvas = document.getElementById('pour-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w * 0.5;
+
+            const entry = state.basket[state.activePourId];
+            const item = entry?.item;
+            const mode = getToolMode(item);
+            const evalData = evaluateSlimeRecipe();
+            const totalAll = evalData.totals.totalAll;
+
+            // --- FİZİK & DÖKME MİKTARI GÜNCELLEME ---
+            pourSim.wavePhase += 0.08;
+            pourSim.pumpPress = Math.max(0, pourSim.pumpPress - 0.08);
+            pourSim.dropperSqueeze = Math.max(0, pourSim.dropperSqueeze - 0.09);
+
+            // Sallama yayı
+            pourSim.shakeVel += -pourSim.shakeX * 0.14;
+            pourSim.shakeVel *= 0.80;
+            pourSim.shakeX += pourSim.shakeVel;
+
+            // Şişe eğilme animasyonu
+            const targetTilt = (pourSim.isHolding && (mode === 'bottle' || mode === 'spray')) ? 1 : 0;
+            pourSim.tilt += (targetTilt - pourSim.tilt) * 0.18;
+
+            // Kabın konumu ve sıvı seviyesi
+            const bowlTopY = h * 0.56;
+            const bowlBottomY = h * 0.90;
+            const bowlRx = Math.min(w * 0.34, 138);
+            const bowlHeight = bowlBottomY - bowlTopY;
+            const fillRatio = Math.min(0.90, totalAll / 260);
+            const liquidSurfaceY = bowlBottomY - 12 - fillRatio * (bowlHeight - 16);
+
+            // Basılı tutma sırasında sürekli akış
+            if (pourSim.isHolding && item) {
+                if (mode === 'bottle' && pourSim.tilt > 0.55) {
+                    pourSim.holdAccum += 0.55; // ~33 ml/sn gerçekçi kıvamlı döküm
+                    if (pourSim.holdAccum >= 1) {
+                        const step = Math.floor(pourSim.holdAccum);
+                        pourSim.holdAccum -= step;
+                        if (addAmountToActive(step)) {
+                            playSound('pour_stream_tick', { isGel: item.category === 'gel' });
+                            pourSim.particles.push({
+                                kind: 'stream',
+                                x: cx + (Math.random() - 0.5) * 6,
+                                y: 112,
+                                vx: (Math.random() - 0.5) * 0.5,
+                                vy: 6.5,
+                                r: 5 + Math.random() * 2.5,
+                                color: item.color
+                            });
+                        }
+                    }
+                } else if (mode === 'spray' && pourSim.tilt > 0.4) {
+                    pourSim.holdAccum += 0.45;
+                    if (pourSim.holdAccum >= 1) {
+                        const step = Math.floor(pourSim.holdAccum);
+                        pourSim.holdAccum -= step;
+                        if (addAmountToActive(step)) {
+                            playSound('foam_stream_tick');
+                            for (let k = 0; k < 2; k++) {
+                                pourSim.particles.push({
+                                    kind: 'foam',
+                                    x: cx + (Math.random() - 0.5) * 18,
+                                    y: 108,
+                                    vx: (Math.random() - 0.5) * 1.8,
+                                    vy: 4.5 + Math.random() * 2,
+                                    r: 9 + Math.random() * 6,
+                                    color: '#FFFFFF'
+                                });
+                            }
+                        }
+                    }
+                } else if (mode === 'dropper') {
+                    // Basılı tutunca her 320ms'de 1 kontrollü damla
+                    pourSim.dropAccum += 1;
+                    if (pourSim.dropAccum >= 20) {
+                        pourSim.dropAccum = 0;
+                        triggerDiscretePourAction(w);
+                    }
+                } else if (mode === 'shaker') {
+                    // Basılı tutarken otomatik hafif sallanarak serpmeye devam et
+                    pourSim.dropAccum += 1;
+                    if (pourSim.dropAccum >= 14) {
+                        pourSim.dropAccum = 0;
+                        pourSim.shakeVel = (Math.random() > 0.5 ? 1 : -1) * 12;
+                        emitShakerParticles(item, cx + pourSim.shakeX, 1);
+                    }
+                }
+            }
+
+            // --- ÇİZİM BAŞLANGICI ---
+            ctx.clearRect(0, 0, w, h);
+
+            // Tezgâh yüzeyi
+            ctx.fillStyle = '#F8EDF5';
+            ctx.fillRect(0, bowlBottomY - 8, w, h - bowlBottomY + 8);
+            ctx.fillStyle = '#E8D5E8';
+            ctx.fillRect(0, bowlBottomY - 8, w, 3);
+
+            // 1) Şeffaf Ölçü Kabı (Arka Duvar)
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - bowlRx, bowlTopY);
+            ctx.bezierCurveTo(cx - bowlRx * 0.96, bowlBottomY + 12, cx + bowlRx * 0.96, bowlBottomY + 12, cx + bowlRx, bowlTopY);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.fill();
+
+            // 2) Kabın İçindeki Sıvı & Katmanlar (Kırpılmış)
+            ctx.save();
+            ctx.clip();
+
+            if (totalAll > 0) {
+                // Dalgalı sıvı yüzeyi
+                ctx.beginPath();
+                ctx.moveTo(cx - bowlRx - 10, bowlBottomY + 20);
+                for (let x = cx - bowlRx - 5; x <= cx + bowlRx + 5; x += 10) {
+                    const waveAmp = pourSim.isHolding ? 4.5 : 1.8;
+                    const wy = liquidSurfaceY + Math.sin(x * 0.05 + pourSim.wavePhase) * waveAmp;
+                    ctx.lineTo(x, wy);
+                }
+                ctx.lineTo(cx + bowlRx + 10, bowlBottomY + 20);
+                ctx.closePath();
+
+                const liqGrad = ctx.createLinearGradient(cx, liquidSurfaceY, cx, bowlBottomY);
+                liqGrad.addColorStop(0, evalData.visual.color);
+                liqGrad.addColorStop(1, evalData.visual.secondaryColor || evalData.visual.color);
+                ctx.fillStyle = liqGrad;
+                ctx.globalAlpha = evalData.visual.isClear ? 0.58 : 0.92;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                // Tıraş köpüğü eklendiyse yüzeyde pofuduk köpük tepecikleri çiz
+                if (evalData.totals.foamMl > 0) {
+                    const foamPuffs = Math.min(9, 3 + Math.floor(evalData.totals.foamMl / 12));
+                    for (let i = 0; i < foamPuffs; i++) {
+                        const px = cx - bowlRx * 0.55 + (i / Math.max(1, foamPuffs - 1)) * bowlRx * 1.1;
+                        const py = liquidSurfaceY + 2 + Math.sin(i * 1.7) * 4;
+                        const pr = 11 + (i % 3) * 4;
+                        ctx.beginPath();
+                        ctx.arc(px, py, pr, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                        ctx.fill();
+                    }
+                }
+
+                // Kaba dökülen sim, boncuk ve meyve dilimleri
+                const depthSpan = Math.max(18, bowlBottomY - liquidSurfaceY - 12);
+                pourSim.bowlDecor.forEach(d => {
+                    const dx = cx + d.rx * (bowlRx * 0.78);
+                    const dy = liquidSurfaceY + 8 + d.ry * depthSpan;
+                    if (d.type === 'glitter') {
+                        ctx.fillStyle = d.color;
+                        ctx.beginPath();
+                        ctx.arc(dx, dy, d.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (d.type === 'bead') {
+                        ctx.fillStyle = d.color;
+                        ctx.beginPath();
+                        ctx.arc(dx, dy, d.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    } else if (d.type === 'fruit') {
+                        ctx.font = `${d.size}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(d.emoji, dx, dy);
+                    }
+                });
+            }
+
+            // Yüzey çarpma halkaları
+            for (let i = pourSim.ripples.length - 1; i >= 0; i--) {
+                const rp = pourSim.ripples[i];
+                rp.r += 1.6;
+                rp.alpha -= 0.04;
+                if (rp.alpha <= 0) {
+                    pourSim.ripples.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.ellipse(rp.x, liquidSurfaceY + 2, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(255,255,255,${rp.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            ctx.restore(); // clip sonu
+
+            // 3) Akış Çizgisi (Basılı tutarken sürekli şeffaf/parlak sıvı ipi)
+            if (pourSim.isHolding && mode === 'bottle' && pourSim.tilt > 0.55 && item && entry.amount < item.maxMl) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx - 5, 110);
+                ctx.quadraticCurveTo(cx + Math.sin(pourSim.wavePhase * 1.5) * 4, (110 + liquidSurfaceY) * 0.5, cx - 3, liquidSurfaceY + 4);
+                ctx.lineTo(cx + 5, liquidSurfaceY + 4);
+                ctx.quadraticCurveTo(cx + 4 + Math.sin(pourSim.wavePhase * 1.5) * 4, (110 + liquidSurfaceY) * 0.5, cx + 4, 110);
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.globalAlpha = item.isClear ? 0.65 : 0.92;
+                ctx.fill();
+                // Sıvı akış parlaması
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx - 1, 114);
+                ctx.lineTo(cx - 1, liquidSurfaceY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4) Düşen Parçacıklar (Damlalar, Köpük, Pompa Damlası, Sim, Boncuk, Meyve)
+            for (let i = pourSim.particles.length - 1; i >= 0; i--) {
+                const p = pourSim.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += (p.kind === 'foam' ? 0.14 : 0.34);
+
+                if (p.y >= liquidSurfaceY + 2) {
+                    if (pourSim.ripples.length < 10) {
+                        pourSim.ripples.push({ x: p.x, r: 4, alpha: 0.85 });
+                    }
+                    pourSim.particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                if (p.kind === 'fruit') {
+                    ctx.font = `${p.r}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(p.emoji, p.x, p.y);
+                } else if (p.kind === 'drop') {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y - p.r * 1.4);
+                    ctx.quadraticCurveTo(p.x + p.r, p.y + p.r * 0.3, p.x, p.y + p.r);
+                    ctx.quadraticCurveTo(p.x - p.r, p.y + p.r * 0.3, p.x, p.y - p.r * 1.4);
+                    ctx.fill();
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (p.kind === 'bead' || p.kind === 'foam') {
+                        ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+                        ctx.lineWidth = 1.2;
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+
+            // 5) Kabın Ön Cam Çerçevesi & Ölçü Çizgileri (ml göstergeleri)
+            ctx.beginPath();
+            ctx.moveTo(cx - bowlRx, bowlTopY);
+            ctx.bezierCurveTo(cx - bowlRx * 0.96, bowlBottomY + 12, cx + bowlRx * 0.96, bowlBottomY + 12, cx + bowlRx, bowlTopY);
+            ctx.strokeStyle = '#D8B4FE';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Üst ağız elipsi
+            ctx.beginPath();
+            ctx.ellipse(cx, bowlTopY, bowlRx, 12, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#F472B6';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Cam üzerinde 50 / 100 / 200 ml ölçü çizgileri
+            ctx.fillStyle = '#9333EA';
+            ctx.font = 'bold 10px Nunito, sans-serif';
+            ctx.textAlign = 'left';
+            [50, 100, 150, 200].forEach(mark => {
+                const my = bowlBottomY - 12 - (mark / 260) * (bowlHeight - 16);
+                const mx = cx + bowlRx * 0.62;
+                ctx.strokeStyle = 'rgba(147, 51, 234, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(mx - 10, my);
+                ctx.lineTo(mx, my);
+                ctx.stroke();
+                ctx.fillText(`${mark}`, mx + 3, my + 3);
+            });
+            ctx.restore();
+
+            // 6) Üstteki Aktif Malzeme Şişesi / Aracı
+            if (item) {
+                drawActivePourTool(ctx, cx, item, mode);
+            }
+
+            pourAnimId = requestAnimationFrame(renderPourLoop);
+        }
+
+        // Seçili malzemeye göre gerçekçi şişe, pipet, sprey, pompa veya sallama kavanozu çiz
+        function drawActivePourTool(ctx, cx, item, mode) {
+            ctx.save();
+            if (mode === 'bottle') {
+                // Tutkal & Jel Şişesi: Basılı tuttukça eğilir
+                const angle = -0.35 - pourSim.tilt * 1.95; // Dik duruştan baş aşağı eğilmeye
+                const bx = cx + 44 - pourSim.tilt * 44;
+                const by = 64 + pourSim.tilt * 26;
+                ctx.translate(bx, by);
+                ctx.rotate(angle);
+
+                // Şişe gövdesi
+                ctx.beginPath();
+                ctx.roundRect(-24, -42, 48, 72, 14);
+                ctx.fillStyle = item.isClear ? 'rgba(224, 247, 250, 0.85)' : item.color;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 3;
+                ctx.fill();
+                ctx.stroke();
+
+                // Etiket
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.beginPath();
+                ctx.roundRect(-18, -16, 36, 22, 6);
+                ctx.fill();
+                ctx.fillStyle = '#581C87';
+                ctx.font = 'bold 9px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.category === 'gel' ? 'JEL' : 'TUTKAL', 0, -2);
+
+                // Şişe ağzı & uç kapağı
+                ctx.fillStyle = '#EC4899';
+                ctx.beginPath();
+                ctx.roundRect(-11, -52, 22, 12, 4);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-6, -52);
+                ctx.lineTo(0, -68);
+                ctx.lineTo(6, -52);
+                ctx.closePath();
+                ctx.fillStyle = '#F9A8D4';
+                ctx.fill();
+            } else if (mode === 'dropper') {
+                // Boraks Cam Damlalık / Pipet
+                const squeeze = pourSim.dropperSqueeze;
+                ctx.translate(cx, 66 + squeeze * 6);
+
+                // Kauçuk sıkma başlığı (sıkılınca daralır)
+                ctx.beginPath();
+                ctx.ellipse(0, -34, 15 - squeeze * 4.5, 19, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#10B981';
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2.5;
+                ctx.fill();
+                ctx.stroke();
+
+                // Kapak yakası
+                ctx.fillStyle = '#E2E8F0';
+                ctx.beginPath();
+                ctx.roundRect(-13, -18, 26, 9, 4);
+                ctx.fill();
+
+                // Cam tüp
+                ctx.beginPath();
+                ctx.moveTo(-7, -9);
+                ctx.lineTo(7, -9);
+                ctx.lineTo(3, 46);
+                ctx.lineTo(-3, 46);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 2;
+                ctx.fill();
+                ctx.stroke();
+
+                // Tüp içindeki boraks sıvısı
+                ctx.beginPath();
+                ctx.moveTo(-5, 8);
+                ctx.lineTo(5, 8);
+                ctx.lineTo(2.5, 44);
+                ctx.lineTo(-2.5, 44);
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.fill();
+            } else if (mode === 'spray') {
+                // Tıraş Köpüğü Aerosol Sprey Kutusu
+                const angle = -2.25 - pourSim.tilt * 0.45;
+                ctx.translate(cx + 32 - pourSim.tilt * 26, 62 + pourSim.tilt * 14);
+                ctx.rotate(angle);
+
+                // Metalik sprey kutusu
+                const g = ctx.createLinearGradient(-22, 0, 22, 0);
+                g.addColorStop(0, '#BAE6FD');
+                g.addColorStop(0.5, '#FFFFFF');
+                g.addColorStop(1, '#38BDF8');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.roundRect(-22, -38, 44, 74, 10);
+                ctx.fill();
+                ctx.strokeStyle = '#0284C7';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#0369A1';
+                ctx.font = 'bold 9px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('KÖPÜK', 0, 2);
+
+                // Sprey başlığı
+                const press = pourSim.tilt * 4;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#38BDF8';
+                ctx.beginPath();
+                ctx.roundRect(-12, -52 + press, 24, 15, 5);
+                ctx.fill();
+                ctx.stroke();
+            } else if (mode === 'pump') {
+                // Şampuan & Cilt Losyonu Pompalı Şişe
+                const press = pourSim.pumpPress * 10;
+                ctx.translate(cx + 38, 68);
+                ctx.rotate(-0.22);
+
+                // Şişe gövdesi
+                ctx.beginPath();
+                ctx.roundRect(-24, -20, 48, 66, 14);
+                ctx.fillStyle = item.color;
+                ctx.strokeStyle = item.accent || '#EC4899';
+                ctx.lineWidth = 3;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#581C87';
+                ctx.font = 'bold 9px Fredoka, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.addonType === 'shampoo' ? 'ŞAMPUAN' : 'LOSYON', 0, 16);
+
+                // Pompa boynu & basılan başlık
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fillRect(-5, -36 + press, 10, 18 - press * 0.5);
+                ctx.beginPath();
+                ctx.roundRect(-28, -42 + press, 40, 10, 5);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 2;
+                ctx.fill();
+                ctx.stroke();
+            } else if (mode === 'shaker') {
+                // Sim, Boncuk & Meyve Dilimi Sallama Kavanozu
+                ctx.translate(cx + pourSim.shakeX, 68);
+                ctx.rotate(Math.PI + pourSim.shakeX * 0.012); // Ters dönmüş serpme pozisyonu
+
+                ctx.beginPath();
+                ctx.roundRect(-24, -34, 48, 56, 12);
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.strokeStyle = item.color;
+                ctx.lineWidth = 3;
+                ctx.fill();
+                ctx.stroke();
+
+                // İçerik dolusu
+                ctx.fillStyle = item.color;
+                ctx.globalAlpha = 0.35;
+                ctx.beginPath();
+                ctx.roundRect(-20, -28, 40, 40, 8);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                // Delikli serpme kapağı
+                ctx.fillStyle = '#F472B6';
+                ctx.beginPath();
+                ctx.roundRect(-20, -44, 40, 12, 4);
+                ctx.fill();
+
+                // Simge
+                ctx.save();
+                ctx.rotate(-Math.PI);
+                ctx.font = '22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(item.emoji || item.icon || '✨', 0, 4);
+                ctx.restore();
+            }
+            ctx.restore();
         }
 
         function updateRatioSummaryUI() {
             const evalData = evaluateSlimeRecipe();
             const t = evalData.totals;
             const total = t.totalAll || 1;
+            const hasAnyPoured = t.totalAll > 0;
 
-            const pct = v => Math.round((v / total) * 100);
+            const pct = v => hasAnyPoured ? Math.round((v / total) * 100) : 0;
             document.getElementById('cat-pct-base').textContent = `${pct(t.baseMl)}% (${t.baseMl} ml)`;
             document.getElementById('cat-bar-base').style.width = `${pct(t.baseMl)}%`;
 
@@ -2823,19 +3689,38 @@
             document.getElementById('cat-pct-decor').textContent = `${pct(t.decorAmt)}% (${t.decorAmt} gr)`;
             document.getElementById('cat-bar-decor').style.width = `${pct(t.decorAmt)}%`;
 
+            // Dijital terazi toplam okuması
+            const scaleEl = document.getElementById('scale-total-readout');
+            if (scaleEl) scaleEl.textContent = String(t.totalAll).padStart(3, '0');
+
+            // Karıştır butonunu dökülen miktar yoksa yumuşak pasif göster
+            const startBtn = document.getElementById('start-mixing-btn');
+            if (startBtn) {
+                startBtn.disabled = !hasAnyPoured;
+                startBtn.classList.toggle('opacity-50', !hasAnyPoured);
+                startBtn.classList.toggle('cursor-not-allowed', !hasAnyPoured);
+            }
+
             // Grup toplam rozetleri
             ['base', 'gel', 'addon', 'borax', 'decor'].forEach(k => {
                 const el = document.getElementById(`group-total-${k}`);
                 if (el) {
                     const val = k === 'base' ? t.baseMl : k === 'gel' ? t.gelMl : k === 'addon' ? t.addonMl : k === 'borax' ? t.boraxMl : t.decorAmt;
                     const unit = k === 'decor' ? 'gr' : 'ml';
-                    el.textContent = `Kategori Toplamı: ${val} ${unit} (%${pct(val)})`;
+                    el.textContent = `${val} ${unit} (%${pct(val)})`;
                 }
             });
 
             // Önizleme renk küresi
             const blob = document.getElementById('preview-color-blob');
             const v = evalData.visual;
+            if (!hasAnyPoured) {
+                blob.style.background = '#F3E8FF';
+                blob.style.boxShadow = 'inset 0 2px 6px rgba(0,0,0,0.08)';
+                blob.classList.remove('metallic-shine');
+                document.getElementById('preview-traits').textContent = 'Henüz kaba malzeme dökmedin!';
+                return;
+            }
             blob.style.background = `radial-gradient(circle at 35% 30%, #ffffffaa, ${v.color} 55%, ${v.secondaryColor})`;
             blob.style.boxShadow = v.hasPhosphor ? `0 0 16px ${v.phosphorColor}` : '0 4px 12px rgba(0,0,0,0.12)';
             blob.classList.toggle('metallic-shine', v.hasMetallic || v.hasGlitter);
@@ -2866,20 +3751,21 @@
         };
 
         function startMixingPhase() {
-            if (Object.keys(state.basket).length === 0) {
-                showToast('Önce sepetine malzeme eklemelisin!', 'warn');
+            const pouredEntries = Object.values(state.basket).filter(e => e.amount > 0);
+            if (pouredEntries.length === 0) {
+                showToast('Önce tezgâhtaki malzemeleri kabın içine dökmelisin! 🥣', 'warn');
                 return;
             }
             initAudio();
+            stopPourLoop();
             state.currentEvaluation = evaluateSlimeRecipe();
             state.mixProgress = 0;
             setStudioStep(2);
 
-            // Karışım girdap renklerini malzemelerden al
-            const entries = Object.values(state.basket);
-            mixState.swirls = entries.filter(e => e.item.category !== 'decor').slice(0, 12).map((e, i) => ({
+            // Karışım girdap renklerini sadece kaba dökülen malzemelerden al
+            mixState.swirls = pouredEntries.filter(e => e.item.category !== 'decor').slice(0, 12).map((e, i) => ({
                 color: e.item.color,
-                offsetAngle: (i / Math.max(1, Math.min(12, entries.length))) * Math.PI * 2,
+                offsetAngle: (i / Math.max(1, Math.min(12, pouredEntries.length))) * Math.PI * 2,
                 radiusFactor: 0.25 + (i % 3) * 0.2,
                 size: 24 + (e.amount / 200) * 35
             }));
